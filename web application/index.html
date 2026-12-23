@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SympoHub — College Symposium Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="glass-nav border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <button type="button" id="brand-btn" class="flex items-center gap-2.5 text-left">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight">
+          <span class="font-bold text-slate-900 text-base block">SympoHub</span>
+          <span class="text-[11px] text-slate-500 block">National Tech Symposium ’26</span>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+        <button type="button" data-nav="events" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium tab-active">Events</button>
+        <button type="button" data-nav="schedule" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium tab-inactive">Schedule</button>
+        <button type="button" data-nav="passes" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium tab-inactive">
+          My Passes <span id="pass-count" class="ml-1 px-1.5 py-0.5 text-[11px] rounded-full bg-indigo-100 text-indigo-700">0</span>
+        </button>
+        <button type="button" data-nav="admin" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium tab-inactive">Organizer</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- EVENTS VIEW -->
+    <section id="view-events" class="space-y-6">
+      <div class="hero-banner rounded-2xl p-6 sm:p-10 text-white space-y-3 shadow-lg">
+        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">Feb 20–21, 2027 • Central Campus</span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold">Innovate, Compete &amp; Showcase at SympoHub ’26</h1>
+        <p class="text-sm sm:text-base text-slate-200 max-w-2xl">Browse technical events, hackathons, and workshops. Register solo or as a team and receive an instant QR e-pass backed by Firebase.</p>
+      </div>
+
+      <!-- Filters -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row gap-3">
+        <input id="search-input" type="text" placeholder="Search events, department, or venue..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        <select id="category-filter" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+          <option value="All">All Categories</option>
+          <option value="Technical">Technical</option>
+          <option value="Hackathon">Hackathon</option>
+          <option value="Workshop">Workshop</option>
+          <option value="Non-Technical">Non-Technical</option>
+        </select>
+      </div>
+
+      <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- SCHEDULE VIEW -->
+    <section id="view-schedule" class="hidden space-y-4">
+      <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200">
+        <h2 class="text-lg font-bold">Symposium Schedule</h2>
+        <div class="flex gap-1 bg-slate-100 p-1 rounded-xl">
+          <button type="button" data-day="Day 1" class="day-tab px-3 py-1.5 rounded-lg text-xs font-semibold tab-active">Day 1</button>
+          <button type="button" data-day="Day 2" class="day-tab px-3 py-1.5 rounded-lg text-xs font-semibold tab-inactive">Day 2</button>
+        </div>
+      </div>
+      <div id="schedule-list" class="space-y-3"></div>
+    </section>
+
+    <!-- MY PASSES VIEW -->
+    <section id="view-passes" class="hidden space-y-4">
+      <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200 no-print">
+        <h2 class="text-lg font-bold">My Digital E-Passes</h2>
+        <button type="button" id="print-btn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Print Passes</button>
+      </div>
+      <div id="passes-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- ORGANIZER VIEW -->
+    <section id="view-admin" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200">
+        <div>
+          <h2 class="text-lg font-bold">Organizer Console (Live Firestore)</h2>
+          <p class="text-xs text-slate-500">Add events, check in participants, or export registrations.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="seed-btn" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50">Seed Sample Events</button>
+          <button type="button" id="export-csv-btn" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50">Export CSV</button>
+          <button type="button" id="open-create-btn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">+ Add Event</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+            <tr>
+              <th class="p-3.5">Pass ID</th>
+              <th class="p-3.5">Participant</th>
+              <th class="p-3.5">Event</th>
+              <th class="p-3.5">College</th>
+              <th class="p-3.5">Status</th>
+              <th class="p-3.5 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-reg-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Registration Modal -->
+  <div id="register-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="reg-modal-title" class="text-base font-bold">Register for Event</h3>
+        <button type="button" data-close="register-modal" class="text-slate-400 hover:text-slate-700">&times;</button>
+      </div>
+      <form id="register-form" class="space-y-3">
+        <input type="hidden" id="reg-event-id" />
+        <input id="reg-name" type="text" required placeholder="Full Name" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        <input id="reg-roll" type="text" required placeholder="Register / Roll No" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        <input id="reg-email" type="email" required placeholder="College Email" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        <input id="reg-college" type="text" required placeholder="College Name" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        <input id="reg-team" type="text" placeholder="Team Name (if team event)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="register-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Confirm Registration</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Event Modal -->
+  <div id="create-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Publish New Event</h3>
+        <button type="button" data-close="create-modal" class="text-slate-400 hover:text-slate-700">&times;</button>
+      </div>
+      <form id="create-form" class="space-y-3">
+        <input id="evt-title" type="text" required placeholder="Event Title" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="evt-category" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+            <option>Technical</option><option>Hackathon</option><option>Workshop</option><option>Non-Technical</option>
+          </select>
+          <input id="evt-dept" type="text" required placeholder="Dept (e.g., CSE)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="evt-day" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+            <option>Day 1</option><option>Day 2</option>
+          </select>
+          <input id="evt-time" type="text" required placeholder="10:00 AM - 1:00 PM" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <input id="evt-venue" type="text" required placeholder="Venue (e.g., Main Auditorium)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="evt-fee" type="number" min="0" value="100" required placeholder="Fee (₹)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          <input id="evt-seats" type="number" min="5" value="50" required placeholder="Max Seats" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <textarea id="evt-desc" rows="2" required placeholder="Short description..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="create-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Publish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
